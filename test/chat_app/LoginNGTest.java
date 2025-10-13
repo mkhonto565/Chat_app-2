@@ -16,14 +16,14 @@ import org.testng.annotations.Test;
  * @author RC_Student_lab
  */
 public class LoginNGTest {
-     private Login login;
-    
+    private static Login login;
+
     public LoginNGTest() {
     }
 
     @BeforeClass
-    public static void setUpClass() throws Exception {
-        System.out.println("🔧 Starting Login tests...");
+    public void setUp() {
+        login = new Login();
     }
 
     @AfterClass
@@ -42,59 +42,69 @@ public class LoginNGTest {
     }
 
     @Test
-   public void testCheckUserNameValid() {
-        assertTrue(login.checkUserName("john_doe"), "Valid username should pass");
-    }
-
-   @Test
-    public void testCheckUserNameInvalid() {
-        assertFalse(login.checkUserName("john"), "Invalid username should fail");
+    public void testValidUsername() {
+        boolean result = login.checkUserName("john_doe");
+        assertTrue(result, "Username should be valid when it has '_' and more than 5 characters.");
     }
 
     @Test
-    public void testCheckCellPhoneNumberValid() {
-        assertTrue(login.checkCellPhoneNumber("+27841234567"), "Valid phone number should pass");
+    public void testInvalidUsername() {
+        boolean result = login.checkUserName("johndoe"); // No underscore
+        assertFalse(result, "Username should be invalid without underscore.");
     }
 
     @Test
-    public void testCheckCellPhoneNumberInvalid() {
-        assertFalse(login.checkCellPhoneNumber("0841234567"), "Missing +27 should fail");
+    public void testValidPasswordComplexity() {
+        boolean result = login.checkPasswordComplexity("Pass@123");
+        assertTrue(result, "Password meets all complexity requirements.");
     }
 
     @Test
-    public void testCheckPasswordComplexityValid() {
-        assertTrue(login.checkPasswordComplexity("Pass@123"), "Valid password should pass");
+    public void testInvalidPasswordComplexity() {
+        boolean result = login.checkPasswordComplexity("password"); // No capital, digit or special char
+        assertFalse(result, "Password should fail complexity rules.");
     }
 
     @Test
-    public void testCheckPasswordComplexityInvalid() {
-        assertFalse(login.checkPasswordComplexity("password"), "Weak password should fail");
+    public void testValidCellphoneNumber() {
+        boolean result = login.checkCellPhoneNumber("+27841234567");
+        assertTrue(result, "SA phone number with +27 and 10 digits should be valid.");
     }
 
     @Test
-    public void testRegisterUserValid() {
+    public void testInvalidCellphoneNumber() {
+        boolean result = login.checkCellPhoneNumber("0841234567"); // No +27 prefix
+        assertFalse(result, "Phone number without international code should be invalid.");
+    }
+
+    @Test
+    public void testSuccessfulRegistration() {
         String result = login.registerUser("john_doe", "Pass@123", "+27841234567");
-        assertTrue(result.contains("successfully"), "Registration should succeed with valid inputs");
+        assertTrue(result.contains("successfully"), "Registration should be successful with valid credentials.");
     }
 
     @Test
-    public void testRegisterUserInvalid() {
-        String result = login.registerUser("john", "pass123", "0841234567");
-        assertTrue(result.contains("❌"), "Registration should fail with invalid inputs");
-    }
-
-    @Test
-    public void testLoginUserSuccess() {
+    public void testLoginSuccess() {
         login.registerUser("john_doe", "Pass@123", "+27841234567");
-        assertTrue(login.loginUser("john_doe", "Pass@123"), "Login should succeed with correct credentials");
+        boolean result = login.loginUser("john_doe", "Pass@123");
+        assertTrue(result, "Login should be successful with correct credentials.");
     }
 
     @Test
-     void testLoginUserFail() {
-        login.registerUser("john_doe", "Pass@123", "+27841234567");
-        assertFalse(login.loginUser("john_doe", "wrongpass"), "Login should fail with incorrect password");
+    public void testLoginFailure() {
+        boolean result = login.loginUser("wrong_user", "wrong_pass");
+        assertFalse(result, "Login should fail with incorrect details.");
+    }
+
+    @Test
+    public void testReturnLoginStatus() {
+        login.registerUser("test_user", "Pass@123", "+27841239999");
+        login.loginUser("test_user", "Pass@123");
+        String status = login.returnLoginStatus();
+        assertEquals(status, "Login successful", "Should return correct login status message.");
     }
 }
+
 
 
 

@@ -53,7 +53,6 @@ public class Login {
         // Save details if all checks pass
         this.savedUsername = username;
         this.savedPassword = password;
-        this.savedPhone = phone;
 
         return "✅ User registered successfully!";
     }
