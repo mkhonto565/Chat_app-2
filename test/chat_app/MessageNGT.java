@@ -9,7 +9,7 @@ import org.testng.annotations.Test;
 
 /**
  *
- * @author RC_Student_Lab
+ * @author RC_Student_lab
  */
 public class MessageNGT {
     @Test
