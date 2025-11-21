@@ -8,7 +8,7 @@ package chat_app;
 
 /**
  *
- * @author RC_Student_lab
+ * @author RC_Student_Lab
  */
 public class Chat_App { 
     public static void main(String[] args) {
