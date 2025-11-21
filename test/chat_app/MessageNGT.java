@@ -6,51 +6,43 @@ package chat_app;
 import static org.testng.Assert.*;
 import org.testng.annotations.Test;
 
+
 /**
  *
  * @author RC_Student_Lab
  */
 public class MessageNGT {
     @Test
-    public void testMessageLengthSuccess() {
-        String shortMsg = "Hello, this is a short message.";
-        String result = Message.validateMessageLength(shortMsg);
-        assertEquals(result, "Message ready to send.");
+    public void testMessageShort() {
+        assertEquals(Message.validateMessageLength("Hello"), "Message ready to send.");
     }
 
     @Test
-    public void testMessageLengthFailure() {
-        StringBuilder longMsg = new StringBuilder();
-        for (int i = 0; i < 260; i++) {
-            longMsg.append("a");
-        }
-        String result = Message.validateMessageLength(longMsg.toString());
-        assertTrue(result.contains("Message exceeds 250 characters"));
+    public void testMessageTooLong() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 260; i++) sb.append("a");
+        assertTrue(Message.validateMessageLength(sb.toString()).contains("exceeds"));
     }
 
     @Test
     public void testRecipientValid() {
-        Message msg = new Message(0, "+27841234567", "Test message");
+        Message msg = new Message(1, "+27841234567", "Hi");
         assertEquals(msg.checkRecipientCell(), 1);
     }
 
     @Test
     public void testRecipientInvalid() {
-        Message msg = new Message(0, "0841234567", "Test message"); // Missing +
+        Message msg = new Message(1, "0841234567", "Hi");
         assertEquals(msg.checkRecipientCell(), 0);
     }
 
     @Test
-    public void testMessageHashFormat() {
-        Message msg = new Message(0, "+27841234567", "Hi Mike, thanks");
-        String hash = msg.createMessageHash();
-        String[] parts = hash.split(":");
-        assertEquals(parts.length, 3); // Should have 3 parts: firstTwo, msgNum, firstLastWord
-        assertEquals(parts[0].length(), 2); // firstTwo digits of ID
-        assertEquals(parts[1], "0"); // message number
-        assertEquals(parts[2], "HITHANKS"); // first and last words in uppercase
+    public void testMessageHash() {
+        Message msg = new Message(0, "+27841234567", "Hello world");
+        assertEquals(msg.createMessageHash(), "00:0:HELLOWORLD");
     }
 }
+
   
     
 
